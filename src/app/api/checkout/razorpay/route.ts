@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { razorpay } from "@/lib/razorpay";
+import { getRazorpay } from "@/lib/razorpay";
 import { verifyAccessToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
 
   try {
     const { amount, bookingId, currency = "INR" } = await req.json();
+    const razorpay = getRazorpay();
 
     const options = {
       amount: Math.round(amount * 100), // Razorpay expects amount in paise

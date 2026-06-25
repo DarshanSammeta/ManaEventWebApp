@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyAccessToken } from "@/lib/auth";
-import Razorpay from "razorpay";
-
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-});
+import { getRazorpay } from "@/lib/razorpay";
 
 export async function POST(req: Request) {
   try {
@@ -37,6 +32,7 @@ export async function POST(req: Request) {
     }
 
     // Razorpay Order
+    const razorpay = getRazorpay();
     const amount = Number(plan.price) * 100; // in paisa
     const order = await razorpay.orders.create({
       amount,
