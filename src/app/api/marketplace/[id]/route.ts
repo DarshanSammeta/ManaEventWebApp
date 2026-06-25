@@ -130,6 +130,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           reviewCount: true,
           service: {
             select: {
+              id: true,
+              title: true,
               basePrice: true,
               Renamedpackage: {
                 select: {
@@ -142,17 +144,33 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       });
     }
 
-    return NextResponse.json({
-      vendor,
-      similarVendors: similarVendors.map(v => ({
+    const similarVendorsMapped = similarVendors.map(v => {
+      // Find the lowest price among all services and their packages
+      const prices: number[] = [];
+      v.service.forEach((s: any) => {
+        if (s.Renamedpackage && s.Renamedpackage.length > 0) {
+          s.Renamedpackage.forEach((p: any) => prices.push(Number(p.price)));
+        } else if (s.basePrice) {
+          prices.push(Number(s.basePrice));
+        }
+      });
+
+      const startingPrice = prices.length > 0 ? Math.min(...prices) : 0;
+
+      return {
         id: v.id,
         businessName: v.businessName,
         coverImage: v.coverImage,
-        rating: v.rating?.toFixed(1) || "0.0",
+        rating: v.rating ? Number(v.rating).toFixed(1) : "0.0",
         reviewCount: v.reviewCount || 0,
-        basePrice: v.service?.[0]?.Renamedpackage?.[0]?.price?.toString() || "0",
+        basePrice: startingPrice.toString(),
         city: v.city
-      }))
+      };
+    });
+
+    return NextResponse.json({
+      vendor,
+      similarVendors: similarVendorsMapped
     });
   } catch (error: any) {
     console.error("Vendor Profile API Error:", error);
