@@ -137,11 +137,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 }
               }
             }
-          },
-          review: {
-            select: {
-              rating: true
-            }
           }
         }
       });
@@ -153,8 +148,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         id: v.id,
         businessName: v.businessName,
         coverImage: v.coverImage,
-        rating: v.review.length > 0 ? (v.review.reduce((acc: number, r: any) => acc + r.rating, 0) / v.review.length).toFixed(1) : "0.0",
-        reviewCount: v.review.length,
+        rating: v.rating?.toFixed(1) || "0.0",
+        reviewCount: v.reviewCount || 0,
         basePrice: v.service?.[0]?.Renamedpackage?.[0]?.price?.toString() || "0",
         city: v.city
       }))

@@ -3,7 +3,16 @@ import { BookingConfirmationEmail } from '@/components/emails/BookingConfirmatio
 import { VendorNotificationEmail } from '@/components/emails/VendorNotification';
 import React from 'react';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Initialize lazily to avoid build-time errors when API key is missing
+let resendInstance: Resend | null = null;
+
+const getResend = () => {
+  if (resendInstance) return resendInstance;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  resendInstance = new Resend(apiKey);
+  return resendInstance;
+};
 
 export const sendBookingConfirmationEmail = async (
   email: string,
@@ -16,6 +25,11 @@ export const sendBookingConfirmationEmail = async (
   }
 ) => {
   try {
+    const resend = getResend();
+    if (!resend) {
+      console.warn('Resend API key missing, skipping email');
+      return;
+    }
     await resend.emails.send({
       from: 'Mana Events <bookings@manaevents.in>',
       to: email,
@@ -39,6 +53,11 @@ export const sendVendorNotificationEmail = async (
   }
 ) => {
   try {
+    const resend = getResend();
+    if (!resend) {
+      console.warn('Resend API key missing, skipping vendor email');
+      return;
+    }
     await resend.emails.send({
       from: 'Mana Events <seller-alerts@manaevents.in>',
       to: email,
