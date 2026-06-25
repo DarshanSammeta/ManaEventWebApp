@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
       const distance = getDistance(lat, lng, vendor.latitude!, vendor.longitude!);
 
       const ratings = vendor.review.map(r => r.rating);
-      const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
+      const avgRating = ratings.length > 0 ? ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length : 0;
 
       return {
         ...vendor,

@@ -110,7 +110,7 @@ export async function GET(req: Request) {
       }
 
       const ratings = v.review.map(r => r.rating);
-      const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
+      const avgRating = ratings.length > 0 ? ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length : 0;
       const subRank = v.vendorsubscription?.subscriptionplan?.rank || 0;
 
       return {

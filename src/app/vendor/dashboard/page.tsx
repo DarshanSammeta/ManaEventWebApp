@@ -38,6 +38,7 @@ import {
   Tooltip,
   ResponsiveContainer
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -223,7 +224,7 @@ export default function VendorDashboard() {
                 <span className="text-[10px] font-black text-white uppercase tracking-tighter bg-cta px-3 py-1 rounded-full shadow-lg shadow-cta/20">Action Required</span>
               </div>
               <div className="divide-y divide-cta/10">
-                {assignments.map((assignment) => (
+                {assignments.map((assignment: any) => (
                   <div key={assignment.id} className="p-5 hover:bg-cta/5 transition-colors">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1.5">
@@ -282,7 +283,7 @@ export default function VendorDashboard() {
                 </div>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-foreground tracking-tight">
-                    {stat.prefix}<CountUp end={stat.value} decimals={stat.decimals || 0} duration={1} separator="," />
+                    {stat.prefix}<CountUp end={stat.value} decimals={(stat as any).decimals || 0} duration={1} separator="," />
                   </span>
                 </div>
                 <div className={`text-[10px] mt-3 flex items-center gap-1 font-black uppercase tracking-widest ${stat.isPositive ? 'text-success' : 'text-destructive'}`}>

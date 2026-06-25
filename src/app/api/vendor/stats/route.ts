@@ -39,6 +39,9 @@ export async function GET(req: Request) {
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
     // Parallelize queries for better performance
     const [monthlyRevenue, dailyRevenue] = await Promise.all([
       prisma.transaction.aggregate({
@@ -65,7 +68,7 @@ export async function GET(req: Request) {
     ]);
 
     // Format daily revenue to be grouped by date
-    const dailyRevenueFormatted = dailyRevenue.reduce((acc: any, curr) => {
+    const dailyRevenueFormatted = dailyRevenue.reduce((acc: Record<string, number>, curr) => {
       const date = curr.createdAt.toISOString().split('T')[0];
       acc[date] = (acc[date] || 0) + Number(curr.amount || 0);
       return acc;

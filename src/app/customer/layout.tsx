@@ -29,7 +29,7 @@ export default function CustomerLayout({
   }
 
   // Generate breadcrumbs from path
-  const breadcrumbs = pathname.split('/').filter(Boolean).map((path, index, arr) => {
+  const breadcrumbs = (pathname || "").split('/').filter(Boolean).map((path, index, arr) => {
     const href = `/${arr.slice(0, index + 1).join('/')}`;
     const label = path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
     return { label, href, isLast: index === arr.length - 1 };

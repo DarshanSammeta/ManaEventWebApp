@@ -10,6 +10,7 @@ interface NavLinkProps extends LinkProps {
   className?: string;
   onLoadingMessage?: string;
   prefetch?: boolean;
+  target?: string;
 }
 
 export default function NavLink({

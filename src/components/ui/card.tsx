@@ -8,20 +8,27 @@ const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { animateHover?: boolean }
 >(({ className, animateHover = false, ...props }, ref) => {
-  const Component = animateHover ? motion.div : "div";
-  const motionProps = animateHover ? {
-    whileHover: { y: -4, transition: { duration: 0.2, ease: "easeOut" } },
-  } : {};
+  if (animateHover) {
+    return (
+      <motion.div
+        ref={ref as any}
+        whileHover={{ y: -4, transition: { duration: 0.2, ease: "easeOut" } }}
+        className={cn(
+          "rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:shadow-lg hover:border-primary/10 hover:bg-white",
+          className
+        )}
+        {...(props as any)}
+      />
+    )
+  }
 
   return (
-    <Component
-      ref={ref as any}
+    <div
+      ref={ref}
       className={cn(
         "rounded-xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200",
-        animateHover && "hover:shadow-lg hover:border-primary/10 hover:bg-white",
         className
       )}
-      {...motionProps}
       {...props}
     />
   )
@@ -40,7 +47,7 @@ const GlassCard = React.forwardRef<
         "bg-white/80 backdrop-blur-md border border-white/20 rounded-xl p-6 transition-all duration-300 shadow-sm",
         className
       )}
-      {...props}
+      {...(props as any)}
     />
   )
 })

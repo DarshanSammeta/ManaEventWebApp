@@ -83,6 +83,7 @@ export async function PUT(req: Request) {
             if (!existing) {
               await tx.service.create({
                 data: {
+                  id: crypto.randomUUID(),
                   vendorProfileId: profile.id,
                   serviceTypeId: serviceType.id,
                   title: `${serviceType.name} - ${profile.businessName}`,

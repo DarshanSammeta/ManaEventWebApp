@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   XCircle
 } from "lucide-react";
+import { generateEarningsCSV } from "@/lib/reports";
 import CountUp from "react-countup";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";

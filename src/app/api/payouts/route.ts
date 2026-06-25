@@ -61,14 +61,20 @@ export async function POST(req: Request) {
     const result = await prisma.$transaction(async (tx) => {
       const vendor = await tx.vendorprofile.findUnique({
         where: { userId: payload.userId },
-        include: { wallet: true }
+        include: {
+          user: {
+            include: { wallet: true }
+          }
+        }
       });
 
-      if (!vendor || !vendor.wallet) {
+      if (!vendor || !vendor.user?.wallet) {
         throw new Error("Vendor or wallet not found");
       }
 
-      if (vendor.wallet.withdrawable.lt(withdrawAmount)) {
+      const wallet = vendor.user.wallet;
+
+      if (wallet.withdrawable.lt(withdrawAmount)) {
         throw new Error("Insufficient withdrawable balance");
       }
 
@@ -79,17 +85,19 @@ export async function POST(req: Request) {
       // 1. Create Payout Record
       const payout = await tx.payout.create({
         data: {
+          id: crypto.randomUUID(),
           vendorId: vendor.id,
           amount: withdrawAmount,
           status: "PENDING",
           bankDetails: vendor.bankDetails as any,
-          notes: "Manual withdrawal request"
+          notes: "Manual withdrawal request",
+          updatedAt: new Date()
         }
       });
 
       // 2. Update Wallet
       await tx.wallet.update({
-        where: { id: vendor.wallet.id },
+        where: { id: wallet.id },
         data: {
           withdrawable: { decrement: withdrawAmount }
         }
@@ -98,7 +106,8 @@ export async function POST(req: Request) {
       // 3. Create Transaction
       await tx.transaction.create({
         data: {
-          walletId: vendor.wallet.id,
+          id: crypto.randomUUID(),
+          walletId: wallet.id,
           amount: withdrawAmount,
           type: "PAYOUT",
           status: "PENDING",

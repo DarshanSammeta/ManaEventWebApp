@@ -216,7 +216,7 @@ export default function VendorServices() {
             </div>
             <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Packages</p>
-                <p className="text-2xl font-bold text-foreground">{services.reduce((acc, s) => acc + (s.packages?.length || 0), 0)}</p>
+                <p className="text-2xl font-bold text-foreground">{services.reduce((acc: number, s: any) => acc + (s.packages?.length || 0), 0)}</p>
             </div>
         </div>
         <div className="bg-card p-5 border border-border rounded-2xl shadow-sm flex items-center gap-4">

@@ -17,30 +17,26 @@ export async function GET(req: Request) {
     const vendorProfile = await prisma.vendorprofile.findUnique({
       where: { userId: payload.userId },
       include: {
-        wallet: {
+        user: {
           include: {
-            transaction: {
-              take: 20,
-              orderBy: { createdAt: "desc" },
+            wallet: {
               include: {
-                booking: {
-                  select: {
-                    bookingNumber: true,
-                    payment: {
-                      include: { payment_split: true }
-                    }
-                  }
+                transaction: {
+                  take: 20,
+                  orderBy: { createdAt: "desc" },
                 }
               }
             }
           }
-        },
+        }
       }
     });
 
     if (!vendorProfile) {
       return NextResponse.json({ message: "Vendor profile not found" }, { status: 404 });
     }
+
+    const wallet = vendorProfile.user.wallet;
 
     // Monthly revenue calculation
     const startOfMonth = new Date();
@@ -49,7 +45,7 @@ export async function GET(req: Request) {
 
     const monthlyEarnings = await prisma.transaction.aggregate({
       where: {
-        walletId: vendorProfile.wallet?.id,
+        walletId: wallet?.id,
         type: 'CREDIT',
         createdAt: { gte: startOfMonth }
       },
@@ -64,12 +60,12 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       summary: {
-        totalRevenue: Number(vendorProfile.wallet?.lifetimeEarnings || 0),
-        pendingRevenue: Number(vendorProfile.wallet?.pendingBalance || 0),
-        withdrawableRevenue: Number(vendorProfile.wallet?.withdrawable || 0),
+        totalRevenue: Number(wallet?.lifetimeEarnings || 0),
+        pendingRevenue: Number(wallet?.pendingBalance || 0),
+        withdrawableRevenue: Number(wallet?.withdrawable || 0),
         monthlyRevenue: Number(monthlyEarnings._sum.amount || 0),
       },
-      transactions: vendorProfile.wallet?.transaction || [],
+      transactions: wallet?.transaction || [],
       payouts: payouts,
       bankDetails: vendorProfile.bankDetails
     });

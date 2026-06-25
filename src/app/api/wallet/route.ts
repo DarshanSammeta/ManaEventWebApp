@@ -44,6 +44,7 @@ export async function GET(req: Request) {
       // Initialize wallet if it doesn't exist
       wallet = await prisma.wallet.create({
         data: {
+          id: crypto.randomUUID(),
           userId: payload.userId,
           balance: 0,
           pendingBalance: 0,
@@ -53,7 +54,20 @@ export async function GET(req: Request) {
           type: "USER",
         },
         include: {
-          transactions: true,
+          transaction: {
+            take: 10,
+            orderBy: { createdAt: "desc" },
+          },
+          user: {
+            include: {
+              vendorprofile: {
+                select: {
+                  bankDetails: true,
+                  businessName: true
+                }
+              }
+            }
+          },
         },
       });
     }

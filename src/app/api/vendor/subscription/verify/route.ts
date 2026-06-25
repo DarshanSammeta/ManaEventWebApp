@@ -51,25 +51,30 @@ export async function POST(req: Request) {
         startDate: new Date(),
         endDate: endDate,
         status: "ACTIVE",
+        updatedAt: new Date(),
       },
       create: {
+        id: crypto.randomUUID(),
         vendorProfileId: vendorProfile.id,
         planId: plan.id,
         startDate: new Date(),
         endDate: endDate,
         status: "ACTIVE",
+        updatedAt: new Date(),
       }
     });
 
     // Record Payment
     await prisma.subscriptionpayment.create({
       data: {
+        id: crypto.randomUUID(),
         subscriptionId: subscription.id,
         amount: plan.price,
         razorpayOrderId: razorpay_order_id,
         razorpayPaymentId: razorpay_payment_id,
         razorpaySignature: razorpay_signature,
-        status: "SUCCESS"
+        status: "SUCCESS",
+        updatedAt: new Date(),
       }
     });
 

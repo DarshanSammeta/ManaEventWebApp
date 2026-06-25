@@ -18,6 +18,7 @@ import {
   FileText,
   Table as TableIcon
 } from "lucide-react";
+import { TableSkeleton } from "@/components/vendor/TableSkeleton";
 import { Card, CardContent, CardHeader, CardTitle, GlassCard } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";

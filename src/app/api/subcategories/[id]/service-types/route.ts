@@ -9,7 +9,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const serviceTypes = await prisma.serviceType.findMany({
+    const serviceTypes = await prisma.servicetype.findMany({
       where: { subcategoryId: id },
       orderBy: { name: "asc" },
     });

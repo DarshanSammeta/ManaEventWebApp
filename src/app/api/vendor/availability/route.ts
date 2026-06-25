@@ -33,6 +33,7 @@ export async function POST(req: Request) {
     } else {
         await prisma.availability.create({
             data: {
+                id: crypto.randomUUID(),
                 vendorProfileId: profile.id,
                 date: targetDate,
                 isAvailable,

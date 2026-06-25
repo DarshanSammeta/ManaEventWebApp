@@ -26,7 +26,12 @@ export async function POST(req: Request) {
     const setting = await prisma.globalsettings.upsert({
       where: { key },
       update: { value, description },
-      create: { key, value, description }
+      create: {
+        id: crypto.randomUUID(),
+        key,
+        value,
+        description
+      }
     });
 
     return NextResponse.json(setting);

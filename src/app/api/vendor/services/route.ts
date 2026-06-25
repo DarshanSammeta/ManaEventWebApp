@@ -76,6 +76,7 @@ export async function POST(request: Request) {
 
     const service = await prisma.service.create({
       data: {
+        id: crypto.randomUUID(),
         vendorProfileId: vendorProfile.id,
         serviceTypeId: body.serviceTypeId,
         title: body.title,

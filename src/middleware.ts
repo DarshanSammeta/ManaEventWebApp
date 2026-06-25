@@ -53,7 +53,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  const payload = await verifyAccessToken(token);
+  const payload = await verifyAccessToken(token as string);
   if (!payload) {
     console.error(`[Middleware] Token verification failed for ${pathname}`);
     if (pathname.startsWith("/api/")) {

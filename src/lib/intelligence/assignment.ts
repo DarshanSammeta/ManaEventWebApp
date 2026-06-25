@@ -5,11 +5,19 @@ export const autoAssignVendor = async (bookingId: string) => {
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
     include: {
-      items: {
+      bookingitem: {
         include: {
           service: {
             include: {
-              category: true
+              servicetype: {
+                include: {
+                  subcategory: {
+                    include: {
+                      category: true
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -22,7 +30,7 @@ export const autoAssignVendor = async (bookingId: string) => {
   }
 
   // Use the first service's category for matching
-  const categoryName = booking.items[0]?.service.category.name;
+  const categoryName = (booking as any).bookingitem[0]?.service.servicetype.subcategory.category.name;
 
   const rankedVendors = await getRankedVendors(
     booking.latitude,

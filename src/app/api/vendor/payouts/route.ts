@@ -40,17 +40,25 @@ export async function POST(req: Request) {
 
     const vendorProfile = await prisma.vendorprofile.findUnique({
       where: { userId },
-      include: { wallet: true }
+      include: {
+        user: {
+          include: {
+            wallet: true
+          }
+        }
+      }
     });
 
-    if (!vendorProfile || !vendorProfile.wallet) {
+    const wallet = vendorProfile?.user?.wallet;
+
+    if (!vendorProfile || !wallet) {
       return NextResponse.json({ message: "Vendor wallet not found" }, { status: 404 });
     }
 
     const withdrawalAmount = new Decimal(amount);
 
     // Check if vendor has enough balance (using 'balance' or 'withdrawable')
-    if (vendorProfile.wallet.balance.lt(withdrawalAmount)) {
+    if (wallet.balance.lt(withdrawalAmount)) {
       return NextResponse.json({ message: "Insufficient balance" }, { status: 400 });
     }
 
@@ -58,17 +66,19 @@ export async function POST(req: Request) {
       // 1. Create Payout Request
       const p = await tx.payout.create({
         data: {
+          id: crypto.randomUUID(),
           vendorId: vendorProfile.id,
           amount: withdrawalAmount,
           status: "PENDING",
           bankDetails: bankDetails || vendorProfile.bankDetails,
+          updatedAt: new Date(),
         }
       });
 
       // 2. Deduct from Wallet Balance and move to Pending Payout
       // Note: We use balance for withdrawable funds in this logic
       await tx.wallet.update({
-        where: { id: vendorProfile.wallet!.id },
+        where: { id: wallet.id },
         data: {
           balance: { decrement: withdrawalAmount },
           pendingBalance: { increment: withdrawalAmount }
@@ -78,7 +88,8 @@ export async function POST(req: Request) {
       // 3. Create Transaction Record
       await tx.transaction.create({
         data: {
-          walletId: vendorProfile.wallet!.id,
+          id: crypto.randomUUID(),
+          walletId: wallet.id,
           amount: withdrawalAmount,
           type: "PAYOUT",
           status: "PENDING",

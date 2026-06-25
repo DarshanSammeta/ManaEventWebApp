@@ -17,6 +17,7 @@ export async function POST(req: Request) {
 
     const portfolioItem = await prisma.portfolio.create({
       data: {
+        id: crypto.randomUUID(),
         vendorProfileId: profile.id,
         serviceId,
         mediaUrl,

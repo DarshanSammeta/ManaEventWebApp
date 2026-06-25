@@ -62,14 +62,12 @@ export async function updateWalletBalance(
         balance: {
           increment: type === 'CREDIT' ? amountDecimal : amountDecimal.negated()
         },
-        updatedAt: new Date()
       },
       create: {
         id: crypto.randomUUID(),
         userId,
         balance: type === 'CREDIT' ? amountDecimal : amountDecimal.negated(),
         type: 'USER', // Default, should be handled based on user role if needed
-        updatedAt: new Date()
       }
     });
 
@@ -81,7 +79,6 @@ export async function updateWalletBalance(
         type: transactionType,
         description,
         bookingId,
-        updatedAt: new Date()
       }
     });
 

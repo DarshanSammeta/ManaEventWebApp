@@ -21,7 +21,7 @@ export async function GET(
         },
       },
       include: {
-        pricingRules: true,
+        pricingrule: true,
         service: true,
       },
     });

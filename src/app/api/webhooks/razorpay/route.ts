@@ -146,6 +146,7 @@ async function handlePaymentCaptured(event: any) {
 
     const split = await tx.payment_split.create({
       data: {
+        id: crypto.randomUUID(),
         paymentId: paymentRecord.id,
         bookingId: bookingId,
         vendorId: booking.vendorId,
@@ -154,7 +155,8 @@ async function handlePaymentCaptured(event: any) {
         adminShare: adminShare,
         vendorShare: vendorShare,
         commissionRate: commissionRate,
-        status: "SUCCESS"
+        status: "SUCCESS",
+        updatedAt: new Date()
       }
     });
 
@@ -170,7 +172,9 @@ async function handlePaymentCaptured(event: any) {
 
     // 4. Update Wallets (Escrow Flow)
     // Platform Wallet gets the full amount
-    let platformWallet = await tx.wallet.findFirst({ where: { type: "PLATFORM" } });
+    let platformWallet = await tx.wallet.findUnique({
+      where: { id: "PLATFORM_WALLET_ID" }
+    });
     if (!platformWallet) {
       platformWallet = await tx.wallet.create({
         data: {
@@ -410,10 +414,16 @@ async function handleRefundProcessed(event: any) {
     const amount = new Decimal(refund.amount / 100);
 
     // Platform Wallet Out
-    await tx.wallet.update({
-      where: { type: "PLATFORM" },
-      data: { balance: { decrement: amount } }
+    const platformWallet = await tx.wallet.findFirst({
+      where: { type: "PLATFORM" }
     });
+
+    if (platformWallet) {
+      await tx.wallet.update({
+        where: { id: platformWallet.id },
+        data: { balance: { decrement: amount } }
+      });
+    }
 
     // Vendor Pending Balance Out (assuming full refund)
     // We should be careful here to only subtract what was added
@@ -554,6 +564,7 @@ async function handleSubscriptionPayment(payment: any) {
         startDate: new Date(),
         endDate: endDate,
         status: "ACTIVE",
+        updatedAt: new Date(),
       },
       create: {
         id: crypto.randomUUID(),
@@ -562,12 +573,16 @@ async function handleSubscriptionPayment(payment: any) {
         startDate: new Date(),
         endDate: endDate,
         status: "ACTIVE",
+        updatedAt: new Date(),
       }
     });
 
     await tx.subscriptionpayment.upsert({
       where: { razorpayPaymentId: payment.id },
-      update: { status: "SUCCESS" },
+      update: {
+        status: "SUCCESS",
+        updatedAt: new Date()
+      },
       create: {
         id: crypto.randomUUID(),
         subscriptionId: subscription.id,
@@ -575,7 +590,8 @@ async function handleSubscriptionPayment(payment: any) {
         razorpayOrderId: payment.order_id,
         razorpayPaymentId: payment.id,
         razorpaySignature: payment.signature || "",
-        status: "SUCCESS"
+        status: "SUCCESS",
+        updatedAt: new Date()
       }
     });
 

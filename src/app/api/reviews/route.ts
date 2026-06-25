@@ -27,12 +27,14 @@ export async function POST(req: Request) {
 
     const review = await prisma.review.create({
       data: {
+        id: crypto.randomUUID(),
         userId: payload.userId,
         vendorId,
         serviceId,
         rating,
         comment,
         images,
+        updatedAt: new Date()
       }
     });
 

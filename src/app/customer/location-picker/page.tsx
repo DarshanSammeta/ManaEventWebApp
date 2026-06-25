@@ -15,8 +15,7 @@ export default function LocationPickerPage() {
     // Save to store or session
     setLocation({
       address: loc.address,
-      latitude: loc.lat,
-      longitude: loc.lng,
+      coordinates: { lat: loc.lat, lng: loc.lng },
       city: '', // Extract from address if needed
       state: '',
       pincode: '',

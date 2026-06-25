@@ -67,7 +67,7 @@ export default function Navbar() {
 
   const categories = categoriesData || [];
   const { cart = [] } = useCommerceStore();
-  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const cartCount = cart.reduce((acc: number, item: any) => acc + item.quantity, 0);
 
   const mainCategories = [
     "Weddings", "Photography", "Decoration", "Catering", "Makeup", "Music & DJ", "Venues", "Travel"
